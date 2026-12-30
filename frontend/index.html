@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/lantern.svg" type="image/svg+xml" />
+    <title>Lantern · Bring your documents to light</title>
+    <script>
+      // set the theme before first paint so there is no flash
+      try {
+        var t = localStorage.getItem("lantern.theme.v3");
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      } catch (e) {}
+    </script>
+    <style>
+      html { background: #090c15; }
+      html[data-theme="light"] { background: #f3eee3; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

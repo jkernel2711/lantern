@@ -1,0 +1,238 @@
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens
+   Night = a lantern in a dark library: deep navy, lamp-lit cream, one flame colour.
+   Day   = the same room in daylight: paper, navy ink, burnt orange.
+   Tailwind utilities point at these variables, so one class works in both themes. */
+:root {
+  --bg: #f3eee3;
+  --surface: #fbf8f1;
+  --sunken: #e9e3d5;
+  --line: #ddd5c3;
+  --line-strong: #c4b9a2;
+  --ink: #151a2c;
+  --ink-2: #3a4057;
+  --muted: #6c7083;
+  --faint: #a29b8b;
+  --accent: #c2511a;
+  --accent-2: #e07a1f;
+  --accent-ink: #fffaf2;
+  --accent-soft: #c2511a1c;
+  --hl: #ffcf6b8c;
+  --ok: #2c8a57;
+  --bad: #c23b2b;
+  --shadow: 0 1px 2px #151a2c0f, 0 14px 40px -18px #151a2c40;
+  --flame: linear-gradient(100deg, #d9621a 0%, #b8430f 100%);
+  --wall: #151a2c;          /* colour of the manuscript once the lantern reaches it */
+  --wall-rest: 0.07;        /* how much of it shows in the dark */
+  --glow: #ff9d3d2e;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #090c15;
+  --surface: #10141f;
+  --sunken: #171c2b;
+  --line: #20273a;
+  --line-strong: #323b55;
+  --ink: #f4eddd;
+  --ink-2: #cdc6b7;
+  --muted: #8c90a1;
+  --faint: #5a6076;
+  --accent: #ffb454;
+  --accent-2: #ff7d33;
+  --accent-ink: #1c1004;
+  --accent-soft: #ffb4541f;
+  --hl: #ffb44a45;
+  --ok: #4cc38a;
+  --bad: #f0715f;
+  --shadow: 0 1px 2px #0009, 0 18px 50px -18px #000d;
+  --flame: linear-gradient(100deg, #ffd893 0%, #ffa84a 45%, #ff7d33 100%);
+  --wall: #f1d7a3;
+  --wall-rest: 0.05;
+  --glow: #ff9a3d33;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+
+  --font-sans: "Instrument Sans Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Code", ui-monospace, Consolas, monospace;
+}
+
+/* ------------------------------------------------------------------ base */
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+::selection { background: var(--hl); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+textarea:focus-visible, input:focus-visible { outline: none; }
+button { cursor: pointer; }
+
+.font-display { font-variation-settings: "opsz" 96, "SOFT" 40, "WONK" 0; letter-spacing: -0.015em; }
+
+.card { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.card:focus-within:has(textarea, input) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 46px -10px var(--glow), var(--shadow);
+}
+
+.eyebrow { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+.flame-text { background: var(--flame); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.flame-bg { background: var(--flame); color: var(--accent-ink); }
+
+/* ------------------------------------------------------------------ hero: a lantern over your documents
+   .hero-wall  = real passages from the library, set like a manuscript (static, painted once)
+   .hero-shade = darkness with a hole in it; only its transform changes, so the light costs nothing to move */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.hero-wall {
+  position: absolute; inset: 0; z-index: -3; overflow: hidden;
+  padding: 5.5rem clamp(1.25rem, 4vw, 3.5rem) 0;
+  columns: 4 250px; column-gap: clamp(2rem, 4vw, 4rem); column-fill: auto;
+  font-family: var(--font-display); font-variation-settings: "opsz" 14, "SOFT" 0, "WONK" 0;
+  font-size: 15px; line-height: 1.95;
+  color: var(--wall); user-select: none; pointer-events: none;
+  /* the middle stays quiet so the headline never fights the manuscript */
+  -webkit-mask-image: radial-gradient(ellipse 58% 56% at 50% 47%, #0000 0%, #0000 50%, #0004 72%, #000 100%);
+  mask-image: radial-gradient(ellipse 58% 56% at 50% 47%, #0000 0%, #0000 50%, #0004 72%, #000 100%);
+  animation: wall-in 1.6s ease both;
+}
+.hero-wall i { font-style: normal; color: var(--accent); padding: 0 0.6em; }
+@media (max-width: 760px) {
+  /* one narrow column: keep the manuscript to the top and bottom edges, clear of the headline */
+  .hero-wall {
+    font-size: 13.5px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #0000 20%, #0000 72%, #000 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #0000 20%, #0000 72%, #000 100%);
+  }
+}
+@keyframes wall-in { from { opacity: 0; } }
+
+.hero-shade {
+  position: absolute; left: 0; top: 0; z-index: -2; width: 200vw; height: 200vh;
+  margin: -100vh 0 0 -100vw;            /* the light sits at the element's centre */
+  pointer-events: none; will-change: transform;
+  --dark: color-mix(in srgb, var(--bg) calc((1 - var(--wall-rest)) * 100%), transparent);
+  background:
+    radial-gradient(circle at center, var(--glow) 0, transparent min(34vmax, 520px)),
+    radial-gradient(circle at center, transparent 0, transparent min(7vmax, 110px), var(--dark) min(30vmax, 460px));
+}
+.hero-vignette {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0, transparent 14%, transparent 74%, var(--bg) 93%);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 0;
+  font-weight: 360; font-size: clamp(2.8rem, 6.6vw, 5.9rem); line-height: 0.98; letter-spacing: -0.032em; word-spacing: 0.1em;
+  text-wrap: balance;
+}
+.hero-title em { font-style: italic; font-weight: 400; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; padding-right: 0.06em; }
+.hero-title .word { display: inline-block; animation: word-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes word-in { from { opacity: 0; transform: translateY(0.35em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* soft lamp glow behind the conversation */
+.ambient::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 55% 42% at 50% 6%, var(--glow), transparent 72%);
+  opacity: 0.5;
+}
+/* the bar fades into the page instead of drawing a line across it */
+.topbar-solid::before {
+  content: ""; position: absolute; inset: 0 0 -22px 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 58%, color-mix(in srgb, var(--bg) 80%, transparent) 78%, transparent 100%);
+}
+
+/* ------------------------------------------------------------------ small parts */
+.chip {
+  border: 1px solid var(--line); border-radius: 9999px; padding: 0.42rem 0.95rem;
+  font-size: 13px; color: var(--ink-2); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: blur(6px); transition: border-color 0.2s, color 0.2s, transform 0.2s, background-color 0.2s;
+}
+.chip:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); color: var(--ink); transform: translateY(-1px); background: var(--surface); }
+
+.dot-live { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+/* ------------------------------------------------------------------ answer typography */
+.answer { font-size: 1.04rem; line-height: 1.78; color: var(--ink-2); letter-spacing: 0.004em; }
+.answer p { margin: 0.7em 0; }
+.answer > :first-child { margin-top: 0; }
+.answer > p:first-child { color: var(--ink); font-size: 1.1rem; line-height: 1.65; }
+.answer strong { color: var(--ink); font-weight: 600; }
+.answer ul, .answer ol { margin: 0.7em 0; padding-left: 1.25em; }
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer li { margin: 0.38em 0; padding-left: 0.25em; }
+.answer li::marker { color: var(--accent); }
+.answer h1, .answer h2, .answer h3 { font-family: var(--font-display); font-variation-settings: "opsz" 48, "SOFT" 40; color: var(--ink); font-weight: 500; margin: 1.1em 0 0.3em; letter-spacing: -0.01em; }
+.answer code { font-family: var(--font-mono); font-size: 0.84em; background: var(--sunken); padding: 0.12em 0.4em; border-radius: 6px; }
+.answer pre { background: var(--sunken); padding: 0.9em 1em; border-radius: 12px; overflow-x: auto; }
+.answer pre code { background: none; padding: 0; }
+.answer table { border-collapse: collapse; margin: 0.8em 0; font-size: 0.92em; }
+.answer th, .answer td { border-bottom: 1px solid var(--line); padding: 0.4em 0.8em 0.4em 0; text-align: left; }
+.answer a { color: var(--accent); }
+
+.answer.streaming > :last-child::after {
+  content: ""; display: inline-block; width: 7px; height: 1.1em; margin-left: 3px;
+  vertical-align: -0.18em; background: var(--accent); border-radius: 2px;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.shimmer {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--ink) 50%, var(--muted) 100%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.drawer-in-right { animation: in-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.drawer-in-left { animation: in-left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes in-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes in-left { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fade-in { animation: fade 0.2s ease both; }
+@keyframes fade { from { opacity: 0; } }
+
+.progress-indeterminate { background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: indet 1.2s ease-in-out infinite; }
+@keyframes indet { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-live, .answer.streaming > :last-child::after, .shimmer, .rise, .drawer-in-right, .drawer-in-left, .fade-in,
+  .progress-indeterminate, .hero-wall, .hero-title .word { animation: none; }
+}

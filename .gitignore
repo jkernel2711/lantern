@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Local data (index, models) - rebuilt automatically
+data/
+
+# Your own documents stay private; only the samples are committed
+library/*
+!library/samples/
+library/.trash/
+
+# old UI backup
+_backup_v1/
